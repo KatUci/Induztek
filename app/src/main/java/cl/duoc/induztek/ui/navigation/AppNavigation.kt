@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Article
 import androidx.compose.material.icons.filled.Bolt
+import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material3.*
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
@@ -15,6 +16,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import cl.duoc.induztek.ui.EquipoViewModel
+import cl.duoc.induztek.ui.GithubViewModel
 import cl.duoc.induztek.ui.LoginViewModel
 import cl.duoc.induztek.ui.PruebaViewModel
 import cl.duoc.induztek.ui.screen.*
@@ -30,6 +32,7 @@ object Rutas {
     const val PROTOCOLO = "protocolo"
     const val PROTOCOLOS = "protocolos"
     const val SINCRONIZAR = "sincronizar"
+    const val EQUIPO_DEV = "equipo_dev"
 }
 
 @Composable
@@ -37,7 +40,8 @@ fun AppNavigation(
     anchoPantalla: WindowWidthSizeClass,
     loginVm: LoginViewModel,
     equipoVm: EquipoViewModel,
-    pruebaVm: PruebaViewModel
+    pruebaVm: PruebaViewModel,
+    githubVm: GithubViewModel
 ) {
     val nav = rememberNavController()
     val entrada by nav.currentBackStackEntryAsState()
@@ -49,7 +53,8 @@ fun AppNavigation(
     // Tipos de pantalla: Compact = celular, Medium = tablet vertical, Expanded = tablet horizontal
     val compacta = anchoPantalla == WindowWidthSizeClass.Compact
     val expandida = anchoPantalla == WindowWidthSizeClass.Expanded
-    val mostrarMenu = rutaActual == Rutas.EQUIPOS || rutaActual == Rutas.PROTOCOLOS || rutaActual == Rutas.SINCRONIZAR
+    val mostrarMenu = rutaActual == Rutas.EQUIPOS || rutaActual == Rutas.PROTOCOLOS ||
+        rutaActual == Rutas.SINCRONIZAR || rutaActual == Rutas.EQUIPO_DEV
 
     // Cambia de pestaña en el menú (Equipos / Protocolos)
     fun irA(ruta: String) {
@@ -186,6 +191,10 @@ fun AppNavigation(
                 SincronizarScreen(vm = pruebaVm)
             }
 
+            composable(Rutas.EQUIPO_DEV) {
+                EquipoDesarrolloScreen(vm = githubVm)
+            }
+
             composable(Rutas.PROTOCOLOS) {
                 ProtocolosScreen(
                     vm = pruebaVm,
@@ -223,6 +232,12 @@ fun AppNavigation(
                             icon = { Icon(Icons.Filled.Sync, contentDescription = null) },
                             label = { Text("Sincronizar") }
                         )
+                        NavigationBarItem(
+                            selected = rutaActual == Rutas.EQUIPO_DEV,
+                            onClick = { irA(Rutas.EQUIPO_DEV) },
+                            icon = { Icon(Icons.Filled.Groups, contentDescription = null) },
+                            label = { Text("Equipo") }
+                        )
                     }
                 }
             }
@@ -253,6 +268,12 @@ fun AppNavigation(
                         onClick = { irA(Rutas.SINCRONIZAR) },
                         icon = { Icon(Icons.Filled.Sync, contentDescription = null) },
                         label = { Text("Sincronizar") }
+                    )
+                    NavigationRailItem(
+                        selected = rutaActual == Rutas.EQUIPO_DEV,
+                        onClick = { irA(Rutas.EQUIPO_DEV) },
+                        icon = { Icon(Icons.Filled.Groups, contentDescription = null) },
+                        label = { Text("Equipo") }
                     )
                 }
             }

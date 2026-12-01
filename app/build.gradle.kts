@@ -74,6 +74,9 @@ dependencies {
     implementation("com.squareup.retrofit2:retrofit:$retrofit_version")
     implementation("com.squareup.retrofit2:converter-gson:$retrofit_version")
 
+    // Coil (muestra imágenes desde internet, como la foto de perfil de GitHub)
+    implementation("io.coil-kt:coil-compose:2.7.0")
+
     // Room (SQLite)                                                // ← NUEVO
     val room_version = "2.8.5"                                      // ← NUEVO
     implementation("androidx.room:room-runtime:$room_version")      // ← NUEVO

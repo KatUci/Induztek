@@ -9,6 +9,7 @@ import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSiz
 import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
 import cl.duoc.induztek.ui.EquipoViewModel
 import cl.duoc.induztek.ui.EquipoViewModelFactory
+import cl.duoc.induztek.ui.GithubViewModel
 import cl.duoc.induztek.ui.LoginViewModel
 import cl.duoc.induztek.ui.PruebaViewModel
 import cl.duoc.induztek.ui.PruebaViewModelFactory
@@ -20,6 +21,7 @@ class MainActivity : ComponentActivity() {
     private val loginVm: LoginViewModel by viewModels()
     private val equipoVm: EquipoViewModel by viewModels { EquipoViewModelFactory(application) }
     private val pruebaVm: PruebaViewModel by viewModels { PruebaViewModelFactory(application) }
+    private val githubVm: GithubViewModel by viewModels()
 
     @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -33,7 +35,8 @@ class MainActivity : ComponentActivity() {
                     anchoPantalla = windowSizeClass.widthSizeClass,
                     loginVm = loginVm,
                     equipoVm = equipoVm,
-                    pruebaVm = pruebaVm
+                    pruebaVm = pruebaVm,
+                    githubVm = githubVm
                 )
             }
         }
