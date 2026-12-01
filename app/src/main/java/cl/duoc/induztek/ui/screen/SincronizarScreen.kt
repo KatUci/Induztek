@@ -14,22 +14,27 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import cl.duoc.induztek.ui.PruebaViewModel
 import cl.duoc.induztek.ui.codigoProtocolo
 
-// Pantalla 10: protocolos guardados en el teléfono que faltan por subir al servidor.
-// El envío a la API (Spring Boot + Retrofit) se programa en la próxima evaluación.
+// Pantalla 10: sube al microservicio (Retrofit) los protocolos guardados en el teléfono
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SincronizarScreen(
     vm: PruebaViewModel
 ) {
     val pendientes by vm.pendientes.collectAsStateWithLifecycle()
-    var mostrarAviso by remember { mutableStateOf(false) }
+    val sincronizando by vm.sincronizando.collectAsStateWithLifecycle()
+    val mensaje by vm.mensajeSync.collectAsStateWithLifecycle()
+    val enServidor by vm.enServidor.collectAsStateWithLifecycle()
 
-    if (mostrarAviso) {
+    // Al abrir la pantalla consulta cuántos protocolos hay en el servidor
+    LaunchedEffect(Unit) { vm.consultarServidor() }
+
+    // Resultado de la sincronización
+    if (mensaje != null) {
         AlertDialog(
-            onDismissRequest = { mostrarAviso = false },
-            confirmButton = { TextButton(onClick = { mostrarAviso = false }) { Text("OK") } },
-            title = { Text("Próxima etapa") },
-            text = { Text("El envío de protocolos al servidor (API REST con Spring Boot y Retrofit) se implementa en la próxima evaluación. Por ahora quedan guardados en el teléfono.") }
+            onDismissRequest = { vm.limpiarMensajeSync() },
+            confirmButton = { TextButton(onClick = { vm.limpiarMensajeSync() }) { Text("OK") } },
+            title = { Text("Sincronización") },
+            text = { Text(mensaje ?: "") }
         )
     }
 
@@ -62,7 +67,7 @@ fun SincronizarScreen(
                             style = MaterialTheme.typography.titleMedium
                         )
                         Text(
-                            "Última sincronización: todavía no se ha sincronizado",
+                            if (enServidor != null) "En el servidor: $enServidor protocolos" else "Sin conexión con el servidor",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -97,13 +102,19 @@ fun SincronizarScreen(
             }
             item {
                 Button(
-                    onClick = { mostrarAviso = true },
-                    enabled = pendientes.isNotEmpty(),
+                    onClick = { vm.sincronizar() },
+                    enabled = pendientes.isNotEmpty() && !sincronizando,
                     modifier = Modifier.fillMaxWidth().height(52.dp)
                 ) {
-                    Icon(Icons.Filled.Sync, contentDescription = null)
-                    Spacer(Modifier.width(6.dp))
-                    Text("Sincronizar ahora")
+                    if (sincronizando) {
+                        CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+                        Spacer(Modifier.width(8.dp))
+                        Text("Sincronizando…")
+                    } else {
+                        Icon(Icons.Filled.Sync, contentDescription = null)
+                        Spacer(Modifier.width(6.dp))
+                        Text("Sincronizar ahora")
+                    }
                 }
             }
         }

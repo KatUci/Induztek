@@ -69,6 +69,10 @@ dependencies {
     implementation("androidx.camera:camera-lifecycle:$camerax_version")
     implementation("androidx.camera:camera-view:$camerax_version")
 
+    // Retrofit (conexión con el microservicio y la API externa)
+    val retrofit_version = "2.11.0"
+    implementation("com.squareup.retrofit2:retrofit:$retrofit_version")
+    implementation("com.squareup.retrofit2:converter-gson:$retrofit_version")
 
     // Room (SQLite)                                                // ← NUEVO
     val room_version = "2.8.5"                                      // ← NUEVO

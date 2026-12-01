@@ -27,6 +27,37 @@ class PruebaViewModel(private val repo: PruebaRepository): ViewModel() {
     val pendientes: StateFlow<List<Prueba>> =
         repo.pendientes.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
+    // Sincronización con el microservicio (pantalla 10)
+    private val _sincronizando = MutableStateFlow(false)
+    val sincronizando: StateFlow<Boolean> = _sincronizando.asStateFlow()
+
+    private val _mensajeSync = MutableStateFlow<String?>(null)
+    val mensajeSync: StateFlow<String?> = _mensajeSync.asStateFlow()
+
+    private val _enServidor = MutableStateFlow<Int?>(null)
+    val enServidor: StateFlow<Int?> = _enServidor.asStateFlow()
+
+    // ENVÍO y RECEPCIÓN: sube las pendientes y consulta cuántas hay en el servidor
+    fun sincronizar() = viewModelScope.launch {
+        _sincronizando.value = true
+        try {
+            val enviadas = repo.sincronizar()
+            _enServidor.value = repo.pruebasDelServidor().size
+            _mensajeSync.value = if (enviadas == 1) "Se subió 1 protocolo" else "Se subieron $enviadas protocolos"
+        } catch (e: Exception) {
+            _mensajeSync.value = "No se pudo conectar con el servidor"
+        } finally {
+            _sincronizando.value = false
+        }
+    }
+
+    // RECEPCIÓN: cuántas pruebas hay en el servidor (null = sin conexión)
+    fun consultarServidor() = viewModelScope.launch {
+        _enServidor.value = try { repo.pruebasDelServidor().size } catch (e: Exception) { null }
+    }
+
+    fun limpiarMensajeSync() { _mensajeSync.value = null }
+
     // Historial del equipo abierto (pantalla 4)
     private val _equipoId = MutableStateFlow<Long?>(null)
 
