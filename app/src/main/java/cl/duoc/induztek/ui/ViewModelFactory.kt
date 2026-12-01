@@ -10,20 +10,20 @@ import cl.duoc.induztek.data.PruebaRepository
 
 class EquipoViewModelFactory(app: Application) : ViewModelProvider.Factory {
     private val repo by lazy {
-        val dao = AppDatabase.get(app).equipoDao()
-        EquipoRepository(dao)
+        val dao = AppDatabase.get(app).equipoDao()   // DAO
+        EquipoRepository(dao)   // Repository
     }
     @Suppress("UNCHECKED_CAST")
     override fun <T : ViewModel> create(modelClass: Class<T>) =
-        EquipoViewModel(repo) as T
+        EquipoViewModel(repo) as T   // ViewModel
 }
 
 class PruebaViewModelFactory(app: Application) : ViewModelProvider.Factory {
     private val repo by lazy {
-        val db = AppDatabase.get(app)
-        PruebaRepository(db.pruebaDao(), db.equipoDao())
+        val db = AppDatabase.get(app)   // base de datos
+        PruebaRepository(db.pruebaDao(), db.equipoDao())   // Repository
     }
     @Suppress("UNCHECKED_CAST")
     override fun <T : ViewModel> create(modelClass: Class<T>) =
-        PruebaViewModel(repo) as T
+        PruebaViewModel(repo) as T   // ViewModel
 }

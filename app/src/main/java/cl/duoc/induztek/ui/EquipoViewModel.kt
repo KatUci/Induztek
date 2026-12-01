@@ -8,6 +8,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 
+// ViewModel de equipos: guarda el estado y llama al Repository
 class EquipoViewModel(private val repo: EquipoRepository): ViewModel() {
 
     // Texto del buscador (pantalla 2)
@@ -25,15 +26,19 @@ class EquipoViewModel(private val repo: EquipoRepository): ViewModel() {
     private val _seleccionado = MutableStateFlow<Equipo?>(null)
     val seleccionado: StateFlow<Equipo?> = _seleccionado.asStateFlow()
 
+    // Formulario: _form lo cambia el ViewModel, form lo lee la pantalla
     private val _form = MutableStateFlow(EquipoFormState())
     val form: StateFlow<EquipoFormState> = _form.asStateFlow()
 
+    // El buscador cambia el texto de búsqueda
     fun onBusquedaChange(v: String) { _busqueda.value = v }
 
+    // Busca el equipo para mostrarlo en la ficha
     fun seleccionar(id: Long) = viewModelScope.launch {
         _seleccionado.value = repo.obtener(id)
     }
 
+    // Prepara el formulario: vacío (nuevo) o con los datos del equipo (editar)
     fun editar(equipo: Equipo?) {
         _form.value = if (equipo == null) {
             EquipoFormState()
@@ -50,6 +55,7 @@ class EquipoViewModel(private val repo: EquipoRepository): ViewModel() {
         }
     }
 
+    // Cada campo actualiza el formulario y borra su error
     fun onCodigoChange(v: String) { _form.update { it.copy(codigo = v, errorCodigo = null) } }
     fun onTipoChange(v: String) { _form.update { it.copy(tipo = v, errorTipo = null) } }
     fun onClienteChange(v: String) { _form.update { it.copy(cliente = v, errorCliente = null) } }
@@ -58,6 +64,7 @@ class EquipoViewModel(private val repo: EquipoRepository): ViewModel() {
     fun onNumeroSerieChange(v: String) { _form.update { it.copy(numeroSerie = v) } }
     fun limpiarError() { _form.update { it.copy(error = null) } }
 
+    // CREATE / UPDATE: valida y guarda con el Repository
     fun guardar(oAlFinal: () -> Unit = {}) = viewModelScope.launch {
         // Validación de los campos obligatorios antes de guardar
         val validado = validar(_form.value)
@@ -81,11 +88,13 @@ class EquipoViewModel(private val repo: EquipoRepository): ViewModel() {
         }
     }
 
+    // DELETE
     fun eliminar(equipo: Equipo) = viewModelScope.launch {
         repo.eliminar(equipo)
         if (_seleccionado.value?.id == equipo.id) _seleccionado.value = null
     }
 
+    // Revisa los campos obligatorios y devuelve el formulario con sus errores
     private fun validar(f: EquipoFormState): EquipoFormState = f.copy(
         errorCodigo = when {
             f.codigo.isBlank() -> "Ingresa el código del equipo"

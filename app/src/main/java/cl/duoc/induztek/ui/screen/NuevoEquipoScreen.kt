@@ -21,6 +21,7 @@ import cl.duoc.induztek.ui.TIPOS_EQUIPO
 import cl.duoc.induztek.util.TipoVibracion
 import cl.duoc.induztek.util.vibrar
 
+// Pantalla 3: formulario para crear o editar un equipo
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NuevoEquipoScreen(
@@ -28,12 +29,14 @@ fun NuevoEquipoScreen(
     onVolver: () -> Unit,
     onGuardado: () -> Unit
 ) {
+    // Lee el formulario del ViewModel (se redibuja cuando cambia)
     val form by vm.form.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
     // Vibra cuando faltan campos obligatorios
     LaunchedEffect(form.tieneErrores) { if (form.tieneErrores) vibrar(context, TipoVibracion.ERROR) }
 
+    // Error general al guardar
     if (form.error != null) {
         AlertDialog(
             onDismissRequest = { vm.limpiarError() },
@@ -63,6 +66,7 @@ fun NuevoEquipoScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp)
         ) {
+            // Campos obligatorios: muestran su error debajo
             CampoTexto(
                 etiqueta = "Código del equipo *",
                 valor = form.codigo,
@@ -96,6 +100,7 @@ fun NuevoEquipoScreen(
                 icono = Icons.Outlined.LocationOn
             )
             Spacer(Modifier.height(4.dp))
+            // Campos opcionales
             CampoTexto(
                 etiqueta = "Marca y modelo",
                 valor = form.marcaModelo,
@@ -114,6 +119,7 @@ fun NuevoEquipoScreen(
                 placeholder = "Opcional"
             )
             Spacer(Modifier.height(24.dp))
+            // Guardar: si sale bien, vibra y vuelve a la lista
             Button(
                 onClick = {
                     vm.guardar {
