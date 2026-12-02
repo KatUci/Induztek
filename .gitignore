@@ -16,3 +16,6 @@ local.properties
 
 # Caché de Kotlin
 .kotlin/
+
+# Contraseñas de la firma del APK
+keystore.properties
