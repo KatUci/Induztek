@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import cl.duoc.induztek.data.Equipo
 import cl.duoc.induztek.data.Prueba
 import cl.duoc.induztek.data.PruebaRepository
+import cl.duoc.induztek.data.remote.PruebaDto
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.*
@@ -37,12 +38,16 @@ class PruebaViewModel(private val repo: PruebaRepository): ViewModel() {
     private val _enServidor = MutableStateFlow<Int?>(null)
     val enServidor: StateFlow<Int?> = _enServidor.asStateFlow()
 
-    // ENVÍO y RECEPCIÓN: sube las pendientes y consulta cuántas hay en el servidor
+    // Protocolos guardados en el servidor, para editarlos o borrarlos (pantalla 10)
+    private val _listaServidor = MutableStateFlow<List<PruebaDto>>(emptyList())
+    val listaServidor: StateFlow<List<PruebaDto>> = _listaServidor.asStateFlow()
+
+    // ENVÍO y RECEPCIÓN: sube las pendientes y vuelve a leer el servidor
     fun sincronizar() = viewModelScope.launch {
         _sincronizando.value = true
         try {
             val enviadas = repo.sincronizar()
-            _enServidor.value = repo.pruebasDelServidor().size
+            leerServidor()
             _mensajeSync.value = if (enviadas == 1) "Se subió 1 protocolo" else "Se subieron $enviadas protocolos"
         } catch (e: Exception) {
             _mensajeSync.value = "No se pudo conectar con el servidor"
@@ -51,9 +56,46 @@ class PruebaViewModel(private val repo: PruebaRepository): ViewModel() {
         }
     }
 
-    // RECEPCIÓN: cuántas pruebas hay en el servidor (null = sin conexión)
+    // RECEPCIÓN: trae la lista del servidor (null en el contador = sin conexión)
     fun consultarServidor() = viewModelScope.launch {
-        _enServidor.value = try { repo.pruebasDelServidor().size } catch (e: Exception) { null }
+        try {
+            leerServidor()
+        } catch (e: Exception) {
+            _enServidor.value = null
+            _listaServidor.value = emptyList()
+        }
+    }
+
+    // ACTUALIZACIÓN: cambia resultado y observaciones de una prueba del servidor (PUT)
+    fun editarEnServidor(prueba: PruebaDto, resultado: String, observaciones: String) = viewModelScope.launch {
+        try {
+            repo.actualizarEnServidor(prueba, resultado, observaciones)
+            leerServidor()
+            _mensajeSync.value = "Protocolo actualizado en el servidor"
+        } catch (e: IllegalArgumentException) {
+            _mensajeSync.value = e.message
+        } catch (e: Exception) {
+            _mensajeSync.value = "No se pudo conectar con el servidor"
+        }
+    }
+
+    // ELIMINACIÓN: borra una prueba del servidor (DELETE)
+    fun eliminarDelServidor(prueba: PruebaDto) = viewModelScope.launch {
+        val id = prueba.id ?: return@launch
+        try {
+            val borrada = repo.eliminarDelServidor(id)
+            leerServidor()
+            _mensajeSync.value = if (borrada) "Protocolo eliminado del servidor" else "El protocolo ya no existe en el servidor"
+        } catch (e: Exception) {
+            _mensajeSync.value = "No se pudo conectar con el servidor"
+        }
+    }
+
+    // GET al microservicio: actualiza la lista y el contador
+    private suspend fun leerServidor() {
+        val lista = repo.pruebasDelServidor()
+        _listaServidor.value = lista.sortedByDescending { it.id ?: 0L }
+        _enServidor.value = lista.size
     }
 
     fun limpiarMensajeSync() { _mensajeSync.value = null }

@@ -77,6 +77,21 @@ class PruebaRepository(
 
     // RECEPCIÓN: pruebas que ya están guardadas en el servidor
     suspend fun pruebasDelServidor(): List<PruebaDto> = api.listar()   // GET al microservicio
+
+    // ACTUALIZACIÓN: cambia el resultado y las observaciones de una prueba en el servidor
+    suspend fun actualizarEnServidor(prueba: PruebaDto, resultado: String, observaciones: String?): PruebaDto {
+        val id = prueba.id ?: throw IllegalArgumentException("La prueba no tiene id en el servidor")
+        require(resultado.isNotBlank()) { "Selecciona el resultado de la prueba" }
+        val cambiada = prueba.copy(
+            resultado = resultado,
+            observaciones = observaciones?.trim()?.ifBlank { null }
+        )
+        return api.actualizar(id, cambiada)                 // PUT al microservicio
+    }
+
+    // ELIMINACIÓN: borra una prueba del servidor. Devuelve true si se borró
+    suspend fun eliminarDelServidor(id: Long): Boolean =
+        api.eliminar(id).isSuccessful                       // DELETE al microservicio
 }
 
 // Convierte la prueba de Room en el JSON que espera el microservicio
