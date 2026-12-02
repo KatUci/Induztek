@@ -131,6 +131,10 @@ microservicio/src/main/java/cl/duoc/pruebas/
 
 ## Planificación (Trello)
 
-Tablero: _(pegar aquí el enlace del tablero de Trello)_
+Tablero público: https://trello.com/b/fC6V6ZRv
 
-<!-- Cuando esté la captura: ![Tablero de Trello](docs/capturas/trello.png) -->
+Cada tarjeta indica la integrante responsable. Listas: **Por hacer**, **En progreso** y **Hecho**.
+
+![Tablero de Trello](docs/capturas/trello.png)
+![Tablero de Trello, lista Hecho (continuación)](docs/capturas/trello-2.png)
+![Tablero de Trello, lista Hecho (final)](docs/capturas/trello-3.png)
