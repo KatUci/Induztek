@@ -112,6 +112,12 @@ microservicio/src/main/java/cl/duoc/pruebas/
 - App: en Android Studio, clic derecho en `app/src/test` → **Run 'Tests'**.
   - `LoginViewModelTest`: el login con datos correctos guarda al técnico.
   - `EquipoRepositoryTest`: el Repository limpia los datos antes de guardar (DAO falso con MockK).
+  - `EquipoRepositoryValidacionTest`: validaciones al agregar, actualizar y eliminar equipos.
+  - `PruebaRepositoryTest`: sincronización con el microservicio (POST, GET, PUT, DELETE con la API falsa), conversión a JSON (`aDto`) y validaciones al guardar una prueba.
+  - `PruebaViewModelSyncTest`: mensajes de la sincronización, con y sin servidor.
+  - `GithubViewModelTest`: carga de perfiles de la API externa y manejo del error sin internet.
+  - `ValidacionesTest`: errores por campo del login y lectura de mediciones con coma o punto.
+  - En total: **32 pruebas** en ViewModel y Repository (JUnit + MockK + coroutines-test).
 - Microservicio: `.\mvnw.cmd test` dentro de `microservicio` (`PruebaServiceTest` con Mockito).
 
 ## APK firmado
