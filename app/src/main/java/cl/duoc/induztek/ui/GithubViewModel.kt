@@ -14,7 +14,7 @@ import kotlinx.coroutines.launch
 class GithubViewModel(private val api: GithubApiService = GithubClient.api) : ViewModel() {
 
     // Usuarios de GitHub de las integrantes del equipo
-    private val usuarios = listOf("Kataamq", "KatUci")
+    private val usuarios = listOf("Kataamq", "Ucielita")
 
     private val _perfiles = MutableStateFlow<List<GithubUsuario>>(emptyList())
     val perfiles: StateFlow<List<GithubUsuario>> = _perfiles.asStateFlow()
